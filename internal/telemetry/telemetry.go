@@ -66,8 +66,9 @@ func (s *Store) Bytes() int {
 // 不得在有帧校验失败的情况下返回 nil 错误。
 func (s *Store) Ingest(frames []model.Frame) (n int, err error) {
 	for _, f := range frames {
-		if err := Verify(f); err != nil {
+		if verr := Verify(f); verr != nil {
 			s.rejects++
+			err = fmt.Errorf("入库遥测帧 %s 失败: %w", f.ID, verr)
 			break
 		}
 		s.frames = append(s.frames, f)
